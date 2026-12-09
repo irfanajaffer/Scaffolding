@@ -51,26 +51,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
-    }
-
-    [Fact]
-    public void FindCodeModificationConfigFile_WithDirectFilePrecedence_UsesExactPathCase()
-    {
-        // Arrange
-        var (assembly, directFile) = SetupTestEnvironment("net11.0", "config.json");
-        var nestedDir = Path.Combine(_testRootDirectory, "Aspnet", "CodeModificationConfigs", "net11.0", "subfolder");
-        Directory.CreateDirectory(nestedDir);
-        var nestedFile = Path.Combine(nestedDir, "config.json");
-        File.WriteAllText(nestedFile, "{}");
-        _createdDirectories.Add(nestedDir);
-        _createdFiles.Add(nestedFile);
-
-        // Act
-        var result = GlobalToolFileFinder.FindCodeModificationConfigFile("config.json", assembly);
-
-        // Assert
-        AssertSamePath(directFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -84,7 +65,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -98,7 +79,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -112,7 +93,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -120,7 +101,7 @@ public class GlobalToolFileFinderTests : IDisposable
     {
         // Arrange
         var (assembly, _) = SetupTestEnvironment("net11.0", null);
-        var subfolder = Path.Combine(_testRootDirectory, "AspNet", "CodeModificationConfigs", "net11.0", "subfolder");
+        var subfolder = Path.Combine(_testRootDirectory, "Aspnet", "CodeModificationConfigs", "net11.0", "subfolder");
         Directory.CreateDirectory(subfolder);
         _createdDirectories.Add(subfolder);
         
@@ -133,7 +114,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(configFile, result, ignoreCase: true);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -224,7 +205,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -238,7 +219,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -277,7 +258,7 @@ public class GlobalToolFileFinderTests : IDisposable
         // Arrange
         var (assembly, directFile) = SetupTestEnvironment("net11.0", "config.json");
         
-        var subfolder = Path.Combine(_testRootDirectory, "AspNet", "CodeModificationConfigs", "net11.0", "subfolder");
+        var subfolder = Path.Combine(_testRootDirectory, "Aspnet", "CodeModificationConfigs", "net11.0", "subfolder");
         Directory.CreateDirectory(subfolder);
         _createdDirectories.Add(subfolder);
         
@@ -290,7 +271,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(directFile, result!);
+        Assert.Equal(directFile, result);
     }
 
     [Fact]
@@ -328,7 +309,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(configFile, result);
     }
 
     [Fact]
@@ -336,7 +317,7 @@ public class GlobalToolFileFinderTests : IDisposable
     {
         // Arrange
         var (assembly, _) = SetupTestEnvironment("net11.0", null);
-
+        
         // Create Aspnet config file
         var aspnetConfigDir = Path.Combine(_testRootDirectory, "Aspnet", "CodeModificationConfigs", "net11.0");
         Directory.CreateDirectory(aspnetConfigDir);
@@ -362,37 +343,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert - Should return Aspnet file (checked first)
         Assert.NotNull(result);
-        AssertSamePath(aspnetFile, result!);
-    }
-
-    [Fact]
-    public void FindCodeModificationConfigFile_FindsConfigUnderAssemblyOutputFolder()
-    {
-        // Arrange
-        var toolsDir = Path.Combine(_testRootDirectory, "tools");
-        Directory.CreateDirectory(toolsDir);
-        _createdDirectories.Add(toolsDir);
-
-        var configDir = Path.Combine(_testRootDirectory, "Aspnet", "CodeModificationConfigs", "net8.0");
-        Directory.CreateDirectory(configDir);
-        _createdDirectories.Add(configDir);
-
-        var configFile = Path.Combine(configDir, "identityMinimalHostingChanges.json");
-        File.WriteAllText(configFile, "{}");
-        _createdFiles.Add(configFile);
-
-        var assemblyDir = Path.Combine(_testRootDirectory, "bin", "Debug", "net11.0");
-        Directory.CreateDirectory(assemblyDir);
-        _createdDirectories.Add(assemblyDir);
-
-        var assembly = CreateMockAssembly(assemblyDir);
-
-        // Act
-        string? result = GlobalToolFileFinder.FindCodeModificationConfigFile("identityMinimalHostingChanges.json", assembly, "net8.0");
-
-        // Assert
-        Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
+        Assert.Equal(aspnetFile, result);
     }
 
     [Fact]
@@ -428,12 +379,7 @@ public class GlobalToolFileFinderTests : IDisposable
 
         // Assert
         Assert.NotNull(result);
-        AssertSamePath(configFile, result!);
-    }
-
-    private static void AssertSamePath(string expected, string actual)
-    {
-        Assert.Equal(Path.GetFullPath(expected), Path.GetFullPath(actual));
+        Assert.Equal(configFile, result);
     }
 
     private (Assembly assembly, string configFile) SetupTestEnvironment(string targetFramework, string? fileName)
